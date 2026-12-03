@@ -260,10 +260,16 @@ section { padding: 110px 6vw; position: relative; scroll-margin-top: 64px; }
 .pg-list b { display: block; font-family: var(--serif); font-weight: 600; font-size: max(13px, 1.55cqw); color: var(--ink); }
 .pg-list li.on::before { background: var(--wine); }
 .pg-list li.on b { color: var(--wine); }
-.pg-toc { list-style: none; margin-top: 1.5cqw; display: grid; gap: .5cqw; }
-.pg-toc li { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-size: max(14px, 1.75cqw); }
-.pg-toc li::after { content: ""; flex: 1; border-bottom: 1px dotted rgba(117,111,102,.5); order: 1; }
-.pg-toc li span { order: 2; font-family: var(--type); font-size: max(10px, 1.05cqw); color: var(--muted); }
+.pg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw 1.2cqw; margin-top: 1.4cqw; }
+.pg-grid.many { grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
+.pg-grid.lots { grid-template-columns: repeat(5, 1fr); gap: .8cqw; }
+.pg-thumb { border: none; background: #fff; padding: .5cqw .5cqw .7cqw; cursor: pointer; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,.12);
+  transition: transform .3s cubic-bezier(.3,1.4,.5,1), box-shadow .3s; }
+.pg-thumb:nth-child(odd) { transform: rotate(-1.5deg); } .pg-thumb:nth-child(even) { transform: rotate(1.2deg); }
+.pg-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.pg-thumb span { display: block; margin-top: .5cqw; font-family: var(--type); font-size: max(8px, .85cqw); line-height: 1.25; color: var(--ink); }
+.pg-thumb:hover, .pg-thumb:focus-visible { transform: translateY(-4px) rotate(0); box-shadow: 0 10px 18px rgba(0,0,0,.18); outline: none; }
+.pg-thumb:hover span { color: var(--wine); }
 .pg-steps { list-style: none; display: grid; gap: 1.6cqw; margin-top: 1.4cqw; }
 .pg-steps li { display: grid; grid-template-columns: 4cqw 1fr; gap: 1.2cqw; font-size: max(12px, 1.3cqw); line-height: 1.45; }
 .pg-steps li i { font-family: var(--serif); font-size: max(20px, 3cqw); color: var(--wine); line-height: 1; }
