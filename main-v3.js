@@ -216,6 +216,22 @@ function nbTurn(dir) {
   $("nb-next").disabled = nbTurned === nbLeaves.length;
   setTimeout(() => layoutNb(false), 650);
 }
+// jump to a page: the leaves in between flip over quickly, one after another
+function nbGoTo(target) {
+  target = Math.max(nbHasCover ? 1 : 0, Math.min(nbLeaves.length, target));
+  const dir = target > nbTurned ? 1 : -1;
+  let n = 0;
+  (function step() {
+    if (nbTurned === target) { setTimeout(() => layoutNb(false), 1100); return; }
+    const moving = nbLeaves[dir > 0 ? nbTurned : nbTurned - 1];
+    moving.style.zIndex = 60 + n++;
+    nbTurned += dir;
+    moving.classList.toggle("flipped", dir > 0);
+    $("nb-prev").disabled = nbTurned === (nbHasCover ? 1 : 0);
+    $("nb-next").disabled = nbTurned === nbLeaves.length;
+    setTimeout(step, 70);
+  })();
+}
 function closeNb() {
   if (nb.hidden) return;
   nb.hidden = true; document.body.classList.remove("lock");
@@ -229,6 +245,8 @@ nbook.addEventListener("click", e => {
   const buy = e.target.closest("[data-buy]");
   if (buy) { e.stopPropagation(); return buyNow(byName(buy.dataset.buy)); }
   if (e.target.closest("[data-custom]")) { e.stopPropagation(); return buyNow(null); }
+  const go = e.target.closest("[data-go]");
+  if (go) { e.stopPropagation(); return nbGoTo(+go.dataset.go); }
   if (e.target.closest("a, button, .pin, li")) return;
   const leaf = e.target.closest(".leaf"); if (!leaf) return;
   nbTurn(leaf.classList.contains("flipped") ? -1 : 1);
@@ -311,6 +329,9 @@ const piecePages = (p, n, total, extra = "") => ({
     <button class="btn pg-buy" data-buy="${esc(p.name)}">Buy now</button>`, "sprig"),
   right: photoPage(p).replace('<figure class="pg-photo">', '<span class="pg-sticker">One of<br>a kind</span><figure class="pg-photo">')
 });
+// contents page: small photos with names; each one jumps straight to its page
+const thumbGrid = items => `<div class="pg-grid ${items.length > 12 ? "lots" : items.length > 9 ? "many" : ""}">${items.map((p, k) =>
+  `<button class="pg-thumb" data-go="${k + 2}"><img src="images/${p.img}.jpg" alt="" loading="lazy"><span>${esc(p.name)}</span></button>`).join("")}</div>`;
 function bookSpreads(b) {
   if (b.key === "custom") return [
     { left: frame(`<p class="pg-num">CUSTOM ORDER</p><p class="pg-flower">Made for one person</p>
@@ -334,7 +355,7 @@ function bookSpreads(b) {
     return [
       { left: frame(`<p class="pg-num">SEASONAL · ${season.name.toUpperCase()}</p><p class="pg-flower">What's in bloom</p>
           <p class="pg-text">The flowers at their best right now, and a piece each one inspired. Order now and yours will be made with this season's freshest blooms.</p>`, "sprig"),
-        right: frame(`<p class="pg-label">In this notebook</p><ul class="pg-toc">${fl.map((f, k) => `<li>${esc(f.f)}<span>p. ${k + 2}</span></li>`).join("")}</ul>`) },
+        right: frame(`<p class="pg-label">In this notebook · tap one to open it</p>${thumbGrid(fl.map(f => ({ img: f.p.img, name: f.f })))}`) },
       ...fl.map((f, k) => piecePages({ ...f.p, meaning: f.meaning }, k + 1, fl.length,
         `<p class="pg-pill">In season · ${esc(f.when)}</p><p class="pg-label" style="margin-top:1.6cqw">The flower</p><p class="pg-text"><b>${esc(f.f)}</b> <i>(${esc(f.latin)})</i></p>`))
     ];
@@ -342,8 +363,8 @@ function bookSpreads(b) {
   const c = catByKey[b.key], list = pieces.filter(p => p.cats.includes(b.key));
   return [
     { left: frame(`<p class="pg-num">${list.length} PIECES</p><p class="pg-flower">${esc(c.name)}</p><p class="pg-text">${esc(c.note)}</p>
-        <p class="pg-note">turn the page ✿</p>`, "sprig"),
-      right: frame(`<p class="pg-label">In this notebook</p><ul class="pg-toc">${list.slice(0, 12).map((p, k) => `<li>${esc(p.name)}<span>p. ${k + 2}</span></li>`).join("")}</ul>`) },
+        <p class="pg-note">pick a piece ✿</p>`, "sprig"),
+      right: frame(`<p class="pg-label">In this notebook · tap one to open it</p>${thumbGrid(list)}`) },
     ...list.map((p, k) => piecePages(p, k + 1, list.length))
   ];
 }
